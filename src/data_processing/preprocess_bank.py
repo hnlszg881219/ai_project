@@ -60,11 +60,31 @@ def run_pipeline():
     df = clean_data(df)
     df = encode_features(df)
     df = scale_features(df)
+    df = convert(df)
 
     X_train, X_test, y_train, y_test = split_data(df)
 
     save_data(X_train, X_test, y_train, y_test)
 
+def convert(df):
+    df["default"] = df["default"].map({"yes": 1, "no": 0})
+    month_map = {
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4,
+        "may": 5, "jun": 6, "jul": 7, "aug": 8,
+        "sep": 9, "oct": 10, "nov": 11, "dec": 12
+    }
+    df["month"] = df["month"].map(month_map)
+
+    status_map = {
+        "success": 1,
+        "failure": 2,
+        "unknown": 0,
+        "other": 3
+    }
+
+    df["poutcome"] = df["poutcome"].map(status_map)
+
+    return df
 
 if __name__ == "__main__":
     run_pipeline()
